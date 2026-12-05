@@ -72,20 +72,26 @@ export async function fetchApi(
 
   let response: Response
   try {
-    response = await fetch(new URL(path, getServerEnv().API_URL), {
-      ...options,
-      signal: options.signal ?? AbortSignal.timeout(TIMEOUT_MS),
-      headers: {
-        // Solo si el cuerpo es JSON. Con FormData (un archivo), fetch arma el
-        // Content-Type con su boundary; si se fija aquí, el multipart no se
-        // puede leer.
-        ...(typeof options.body === 'string' && {
-          'Content-Type': 'application/json',
-        }),
-        ...(cookie && { Cookie: cookie }),
-        ...options.headers,
+    // Se concatena y no se usa `new URL(path, base)`: con un path que empieza en
+    // «/», ese constructor descarta el prefijo de la base (`/api/v1`) y la API
+    // responde 404.
+    response = await fetch(
+      new URL(`${getServerEnv().API_URL.replace(/\/$/, '')}${path}`),
+      {
+        ...options,
+        signal: options.signal ?? AbortSignal.timeout(TIMEOUT_MS),
+        headers: {
+          // Solo si el cuerpo es JSON. Con FormData (un archivo), fetch arma el
+          // Content-Type con su boundary; si se fija aquí, el multipart no se
+          // puede leer.
+          ...(typeof options.body === 'string' && {
+            'Content-Type': 'application/json',
+          }),
+          ...(cookie && { Cookie: cookie }),
+          ...options.headers,
+        },
       },
-    })
+    )
   } catch (error) {
     if (error instanceof DOMException && error.name === 'TimeoutError') {
       throw new ApiError(504, 'La API no respondió a tiempo')
