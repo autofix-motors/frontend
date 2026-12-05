@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/": {
+    "/api/v1": {
         parameters: {
             query?: never;
             header?: never;
@@ -20,7 +20,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/login": {
+    "/api/v1/auth/login": {
         parameters: {
             query?: never;
             header?: never;
@@ -36,7 +36,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/customer-login": {
+    "/api/v1/auth/customer-login": {
         parameters: {
             query?: never;
             header?: never;
@@ -52,7 +52,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/refresh": {
+    "/api/v1/auth/refresh": {
         parameters: {
             query?: never;
             header?: never;
@@ -68,7 +68,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/logout": {
+    "/api/v1/auth/logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -84,7 +84,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/session": {
+    "/api/v1/auth/session": {
         parameters: {
             query?: never;
             header?: never;
@@ -100,7 +100,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/profile": {
+    "/api/v1/auth/profile": {
         parameters: {
             query?: never;
             header?: never;
@@ -116,7 +116,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/password": {
+    "/api/v1/auth/password": {
         parameters: {
             query?: never;
             header?: never;
@@ -132,7 +132,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/customer-accounts/{customerId}/temporary-password": {
+    "/api/v1/customer-accounts/{customerId}/temporary-password": {
         parameters: {
             query?: never;
             header?: never;
@@ -148,7 +148,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/customer-accounts/{customerId}": {
+    "/api/v1/customer-accounts/{customerId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -164,7 +164,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/customers": {
+    "/api/v1/customers": {
         parameters: {
             query?: never;
             header?: never;
@@ -180,7 +180,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/customers/{customerId}": {
+    "/api/v1/customers/{customerId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -196,7 +196,7 @@ export interface paths {
         patch: operations["CustomersController_update"];
         trace?: never;
     };
-    "/users": {
+    "/api/v1/users": {
         parameters: {
             query?: never;
             header?: never;
@@ -212,7 +212,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users/{userId}": {
+    "/api/v1/users/{userId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -228,7 +228,7 @@ export interface paths {
         patch: operations["UsersController_update"];
         trace?: never;
     };
-    "/users/{userId}/temporary-password": {
+    "/api/v1/users/{userId}/temporary-password": {
         parameters: {
             query?: never;
             header?: never;
@@ -244,7 +244,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/vehicles": {
+    "/api/v1/vehicles": {
         parameters: {
             query?: never;
             header?: never;
@@ -260,7 +260,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/vehicles/brands": {
+    "/api/v1/vehicles/brands": {
         parameters: {
             query?: never;
             header?: never;
@@ -276,7 +276,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/vehicles/{vehicleId}": {
+    "/api/v1/vehicles/{vehicleId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -292,7 +292,7 @@ export interface paths {
         patch: operations["VehiclesController_update"];
         trace?: never;
     };
-    "/service-catalog": {
+    "/api/v1/service-catalog": {
         parameters: {
             query?: never;
             header?: never;
@@ -308,7 +308,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/service-catalog/{serviceCatalogItemId}": {
+    "/api/v1/service-catalog/{serviceCatalogItemId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -324,7 +324,7 @@ export interface paths {
         patch: operations["ServiceCatalogController_update"];
         trace?: never;
     };
-    "/work-orders": {
+    "/api/v1/work-orders": {
         parameters: {
             query?: never;
             header?: never;
@@ -340,7 +340,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/work-orders/{workOrderId}": {
+    "/api/v1/work-orders/{workOrderId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -356,7 +356,7 @@ export interface paths {
         patch: operations["WorkOrdersController_update"];
         trace?: never;
     };
-    "/work-orders/{workOrderId}/diagnosis": {
+    "/api/v1/work-orders/{workOrderId}/diagnosis": {
         parameters: {
             query?: never;
             header?: never;
@@ -372,7 +372,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/work-orders/{workOrderId}/status": {
+    "/api/v1/work-orders/{workOrderId}/status": {
         parameters: {
             query?: never;
             header?: never;
@@ -388,7 +388,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/work-orders/{workOrderId}/notes": {
+    "/api/v1/work-orders/{workOrderId}/notes": {
         parameters: {
             query?: never;
             header?: never;
@@ -404,7 +404,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/work-orders/{workOrderId}/items": {
+    "/api/v1/work-orders/{workOrderId}/items": {
         parameters: {
             query?: never;
             header?: never;
@@ -420,7 +420,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/work-orders/{workOrderId}/items/{workOrderItemId}": {
+    "/api/v1/work-orders/{workOrderId}/items/{workOrderItemId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -436,7 +436,7 @@ export interface paths {
         patch: operations["WorkOrdersController_updateItem"];
         trace?: never;
     };
-    "/work-orders/{workOrderId}/quotes": {
+    "/api/v1/work-orders/{workOrderId}/quotes": {
         parameters: {
             query?: never;
             header?: never;
@@ -452,7 +452,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/work-orders/{workOrderId}/quotes/{quoteId}/decision": {
+    "/api/v1/work-orders/{workOrderId}/quotes/{quoteId}/decision": {
         parameters: {
             query?: never;
             header?: never;
@@ -468,7 +468,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/products": {
+    "/api/v1/products": {
         parameters: {
             query?: never;
             header?: never;
@@ -484,7 +484,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/products/{productId}": {
+    "/api/v1/products/{productId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -500,7 +500,7 @@ export interface paths {
         patch: operations["ProductsController_update"];
         trace?: never;
     };
-    "/stock-movements": {
+    "/api/v1/stock-movements": {
         parameters: {
             query?: never;
             header?: never;
@@ -516,7 +516,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/stock-movements/{stockMovementId}": {
+    "/api/v1/stock-movements/{stockMovementId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -532,7 +532,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/stock-movements/purchases": {
+    "/api/v1/stock-movements/purchases": {
         parameters: {
             query?: never;
             header?: never;
@@ -548,7 +548,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/stock-movements/adjustments": {
+    "/api/v1/stock-movements/adjustments": {
         parameters: {
             query?: never;
             header?: never;
@@ -564,7 +564,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/portal/vehicles": {
+    "/api/v1/portal/vehicles": {
         parameters: {
             query?: never;
             header?: never;
@@ -580,7 +580,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/portal/vehicles/{vehicleId}": {
+    "/api/v1/portal/vehicles/{vehicleId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -596,7 +596,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/portal/work-orders": {
+    "/api/v1/portal/work-orders": {
         parameters: {
             query?: never;
             header?: never;
@@ -612,7 +612,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/portal/work-orders/{workOrderId}": {
+    "/api/v1/portal/work-orders/{workOrderId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -628,7 +628,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/portal/work-orders/{workOrderId}/quotes/{quoteId}/decision": {
+    "/api/v1/portal/work-orders/{workOrderId}/quotes/{quoteId}/decision": {
         parameters: {
             query?: never;
             header?: never;
@@ -644,7 +644,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/dashboard": {
+    "/api/v1/dashboard": {
         parameters: {
             query?: never;
             header?: never;

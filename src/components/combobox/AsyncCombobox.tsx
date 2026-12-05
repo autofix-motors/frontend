@@ -1,19 +1,15 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
-import { ChevronsUpDownIcon, XIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { Button } from '#/components/ui/button'
+import { SearchIcon, XIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Combobox,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
 } from '#/components/ui/combobox'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '#/components/ui/popover'
+import { InputGroupAddon, InputGroupButton } from '#/components/ui/input-group'
+import { Popover, PopoverAnchor, PopoverContent } from '#/components/ui/popover'
 import { Spinner } from '#/components/ui/spinner'
 import { cn } from '#/lib/utils'
 
@@ -46,7 +42,9 @@ type AsyncComboboxProps<TQueryKey extends QueryKey> = {
   selectedOption?: ComboboxOption
   onChange: (option: ComboboxOption | null) => void
   optionsQuery: ComboboxOptionsQuery<TQueryKey>
+  /** Lo que muestra el cuadro cuando no hay nada elegido ni se escribe. */
   placeholder: string
+  /** Lo que muestra el cuadro mientras se busca. */
   searchPlaceholder: string
   emptyMessage?: string
   /** Si se da, ofrece quitar la selección con este texto (en los filtros). */
@@ -62,12 +60,15 @@ type AsyncComboboxProps<TQueryKey extends QueryKey> = {
 }
 
 /**
- * Una lista que busca en la API mientras se escribe: para elegir entre muchos
- * registros (clientes, vehículos) sin traerlos todos. Es un Popover de Radix
- * con el Combobox de Base UI en modo `inline` adentro, y no el popup propio del
- * Combobox: un Dialog de Radix toma como «afuera» (y se cierra) todo clic fuera
- * de su contenido que no venga de una capa de Radix, y ese popup se monta en
- * `body` por su cuenta.
+ * Un cuadro de búsqueda con sugerencias, como el de un mapa: se escribe en el
+ * mismo cuadro y las opciones salen debajo mientras se escribe, pidiéndoselas a
+ * la API para elegir entre muchos registros (clientes, vehículos) sin traerlos
+ * todos. Sin escribir, el cuadro muestra la opción elegida.
+ *
+ * Es un Popover de Radix con el Combobox de Base UI en modo `inline`: las
+ * sugerencias van en el Popover y no en el popup propio del Combobox, porque un
+ * Dialog de Radix no deja interactuar con lo que se monta en `body` por fuera
+ * de sus propias capas, y ese popup se monta ahí por su cuenta.
  *
  * La base de `ComboboxField` (formularios) y `DataTableComboboxFilter`.
  */
@@ -89,14 +90,20 @@ export function AsyncCombobox<TQueryKey extends QueryKey>({
   'aria-invalid': ariaInvalid,
 }: AsyncComboboxProps<TQueryKey>) {
   const [open, setOpen] = useState(false)
-  const [search, setSearch] = useState('')
+  // Lo que el usuario escribió, o null si no ha escrito: entonces el cuadro
+  // muestra la opción elegida.
+  const [search, setSearch] = useState<string | null>(null)
   const [query, setQuery] = useState('')
+  const anchorRef = useRef<HTMLDivElement>(null)
   // La última opción elegida: su etiqueta se sigue mostrando aunque no esté en
   // la página de resultados que se ve.
   const [picked, setPicked] = useState<ComboboxOption>()
 
   useEffect(() => {
-    const timer = setTimeout(() => setQuery(search.trim()), SEARCH_DEBOUNCE_MS)
+    const timer = setTimeout(
+      () => setQuery((search ?? '').trim()),
+      SEARCH_DEBOUNCE_MS,
+    )
     return () => clearTimeout(timer)
   }, [search])
 
@@ -120,7 +127,7 @@ export function AsyncCombobox<TQueryKey extends QueryKey>({
 
   const close = () => {
     setOpen(false)
-    setSearch('')
+    setSearch(null)
     setQuery('')
     onClose?.()
   }
@@ -130,66 +137,90 @@ export function AsyncCombobox<TQueryKey extends QueryKey>({
       open={open}
       onOpenChange={(next) => (next ? setOpen(true) : close())}
     >
-      <PopoverTrigger asChild>
-        <Button
-          id={id}
-          type="button"
-          variant="outline"
-          size={size}
-          role="combobox"
-          aria-expanded={open}
-          aria-label={ariaLabel}
-          aria-invalid={ariaInvalid}
-          disabled={disabled}
-          className={cn('justify-between font-normal', className)}
-        >
-          <span
-            className={cn('truncate', !selected && 'text-muted-foreground')}
-          >
-            {selected?.label ?? (value ? 'Cargando…' : placeholder)}
-          </span>
-          <ChevronsUpDownIcon className="text-muted-foreground" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        className="w-(--radix-popover-trigger-width) min-w-72 gap-0 p-0"
-      >
-        <Combobox
-          inline
-          open
-          items={items}
-          // La API ya filtró: el Combobox no vuelve a filtrar en el navegador.
-          filter={null}
-          autoHighlight
-          value={selected ?? null}
-          onValueChange={(option: ComboboxOption | null) => {
-            if (!option) return
-            setPicked(option)
-            onChange(option)
-            close()
-          }}
-          inputValue={search}
-          onInputValueChange={(next, details) => {
-            // Al elegir, el Combobox escribe la etiqueta en el cuadro; aquí el
-            // cuadro es solo para buscar.
-            if (
-              details.reason === 'input-change' ||
-              details.reason === 'input-clear'
-            ) {
-              setSearch(next)
-            }
-          }}
-          itemToStringLabel={(option: ComboboxOption) => option.label}
-          isItemEqualToValue={(a: ComboboxOption, b: ComboboxOption) =>
-            a.value === b.value
+      <Combobox
+        inline
+        open
+        items={items}
+        // La API ya filtró: el Combobox no vuelve a filtrar en el navegador.
+        filter={null}
+        autoHighlight
+        value={selected ?? null}
+        onValueChange={(option: ComboboxOption | null) => {
+          if (!option) return
+          setPicked(option)
+          onChange(option)
+          close()
+        }}
+        inputValue={search ?? selected?.label ?? (value ? 'Cargando…' : '')}
+        onInputValueChange={(next, details) => {
+          // Al elegir, el Combobox escribe la etiqueta en el cuadro; aquí solo
+          // cuenta lo que el usuario escribe.
+          if (
+            details.reason === 'input-change' ||
+            details.reason === 'input-clear'
+          ) {
+            setSearch(next)
+            setOpen(true)
           }
+        }}
+        itemToStringLabel={(option: ComboboxOption) => option.label}
+        isItemEqualToValue={(a: ComboboxOption, b: ComboboxOption) =>
+          a.value === b.value
+        }
+      >
+        <PopoverAnchor asChild>
+          <div ref={anchorRef} className={className}>
+            <ComboboxInput
+              id={id}
+              aria-label={ariaLabel}
+              aria-invalid={ariaInvalid}
+              disabled={disabled}
+              placeholder={open ? searchPlaceholder : placeholder}
+              showTrigger={false}
+              className={cn('w-full', size === 'sm' && 'h-7')}
+              // Se abre al hacer clic o escribir, no al enfocar: un diálogo
+              // enfoca su primer campo al abrirse y la lista taparía el resto.
+              onFocus={(e) => e.currentTarget.select()}
+              onClick={(e) => {
+                // El clic quita la selección que hizo el foco: sin escribir
+                // todavía, se vuelve a seleccionar todo para reemplazarlo.
+                if (search === null) e.currentTarget.select()
+                setOpen(true)
+              }}
+            >
+              <InputGroupAddon align="inline-start">
+                <SearchIcon />
+              </InputGroupAddon>
+              {clearLabel && selected && (
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton
+                    size="icon-xs"
+                    aria-label={clearLabel}
+                    title={clearLabel}
+                    onClick={() => {
+                      onChange(null)
+                      close()
+                    }}
+                  >
+                    <XIcon />
+                  </InputGroupButton>
+                </InputGroupAddon>
+              )}
+            </ComboboxInput>
+          </div>
+        </PopoverAnchor>
+        <PopoverContent
+          align="start"
+          className="w-(--radix-popper-anchor-width) min-w-56 gap-0 p-0"
+          // El foco se queda en el cuadro: es donde se sigue escribiendo.
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => e.preventDefault()}
+          // Un clic en el propio cuadro no es «afuera».
+          onInteractOutside={(e) => {
+            if (anchorRef.current?.contains(e.target as Node))
+              e.preventDefault()
+          }}
         >
-          <ComboboxInput
-            placeholder={searchPlaceholder}
-            showTrigger={false}
-            className="m-1.5 mb-0 h-8"
-          />
           {results.isPending ? (
             <p className="flex items-center justify-center gap-2 py-4 text-sm text-muted-foreground">
               <Spinner />
@@ -218,25 +249,8 @@ export function AsyncCombobox<TQueryKey extends QueryKey>({
               )}
             </ComboboxList>
           )}
-          {clearLabel && value && (
-            <div className="border-t p-1.5">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="w-full justify-start"
-                onClick={() => {
-                  onChange(null)
-                  close()
-                }}
-              >
-                <XIcon />
-                {clearLabel}
-              </Button>
-            </div>
-          )}
-        </Combobox>
-      </PopoverContent>
+        </PopoverContent>
+      </Combobox>
     </Popover>
   )
 }

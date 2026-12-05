@@ -7,10 +7,19 @@ import type { LoginAudience, LoginInput } from '../auth.schemas'
 
 const defaultValues: LoginInput = { identificador: '', contrasena: '' }
 
-/** Qué se le pide a cada uno en el campo del usuario. */
-const IDENTIFIER_LABELS: Record<LoginAudience, string> = {
-  customer: 'Número de documento o correo',
-  staff: 'DNI o correo',
+/** Qué se le pide a cada uno en el campo del usuario, con un ejemplo. */
+const IDENTIFIER_FIELDS: Record<
+  LoginAudience,
+  { label: string; placeholder: string }
+> = {
+  customer: {
+    label: 'Número de documento o correo',
+    placeholder: '45678912 o nombre@correo.com',
+  },
+  staff: {
+    label: 'DNI o correo',
+    placeholder: '45678912 o nombre@taller.com',
+  },
 }
 
 /**
@@ -51,7 +60,8 @@ export function LoginForm({
         <form.AppField name="identificador">
           {(field) => (
             <field.TextField
-              label={IDENTIFIER_LABELS[audience]}
+              label={IDENTIFIER_FIELDS[audience].label}
+              placeholder={IDENTIFIER_FIELDS[audience].placeholder}
               autoComplete="username"
               autoFocus
             />
@@ -61,6 +71,7 @@ export function LoginForm({
           {(field) => (
             <field.TextField
               label="Contraseña"
+              placeholder="Tu contraseña"
               type="password"
               autoComplete="current-password"
             />

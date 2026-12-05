@@ -47,6 +47,26 @@ Reglas:
 
 ---
 
+## 2026-12-04
+
+### Login con panel de marca y elección de acceso — Eduardo · 21:56
+Commits [`be65db8`](../../commit/be65db8) · [`d87e1b6`](../../commit/d87e1b6) · [`6701dbc`](../../commit/6701dbc) · [`d01ac31`](../../commit/d01ac31) · [`af9ea78`](../../commit/af9ea78) · [`2e41b92`](../../commit/2e41b92)
+
+La pantalla de login ahora muestra la marca y sus ventajas a la izquierda y dos
+botones, «Soy interno» y «Soy cliente», a la derecha. Los campos del login llevan
+placeholder y todo campo de contraseña (`TextField`) trae el botón para verla u
+ocultarla, también en «Cambiar contraseña». Los diálogos (`ui/dialog.tsx`) ya no
+se cierran al hacer clic afuera. El campo de búsqueda de registros (`AsyncCombobox`:
+cliente en el formulario de vehículo y filtros) ahora es un cuadro con
+sugerencias que se escribe directo, en vez de un botón que abre otro buscador.
+También se corrigió que
+`fetchApi` perdía el prefijo `/api/v1` de `API_URL` y todas las llamadas daban 404.
+
+> **IMPORTANTE** — `API_URL` debe incluir el prefijo de la API
+> (`http://localhost:3001/api/v1`); sin él, el login responde «No se pudo
+> completar la operación». Sin `?audience`, `/login` ya no abre el acceso de
+> clientes: muestra la elección.
+
 ## 2026-11-15
 
 ### Pantallas en español, panel de inicio y Mi perfil — Eduardo Huarcaya · 18:30

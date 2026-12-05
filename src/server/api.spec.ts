@@ -51,7 +51,8 @@ describe('toApiError', () => {
 
 describe('callApi', () => {
   beforeEach(() => {
-    vi.stubEnv('API_URL', 'http://api.prueba')
+    // El env se cachea en la primera lectura: el prefijo va aquí, no en cada test.
+    vi.stubEnv('API_URL', 'http://api.prueba/api/v1/')
   })
 
   afterEach(() => {
@@ -74,6 +75,16 @@ describe('callApi', () => {
     await callApi('/roles')
 
     expect(sentHeaders(fetchMock).Cookie).toBe('afm_access=jwt-del-usuario')
+  })
+
+  it('conserva el prefijo de la URL base de la API', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, {}))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await callApi('/auth/login')
+
+    const [url] = fetchMock.mock.calls[0] as [URL]
+    expect(url.href).toBe('http://api.prueba/api/v1/auth/login')
   })
 
   it('no manda cookie cuando el navegador no tiene sesión', async () => {
